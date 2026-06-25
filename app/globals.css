@@ -1,0 +1,107 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500;600&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+html,
+body {
+  background: #eaece6;
+  color: #0a0e14;
+  font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Dotted blueprint grid background — the schematic signature */
+body {
+  background-image: radial-gradient(circle at 1px 1px, #0a0e14 0.6px, transparent 0.6px);
+  background-size: 32px 32px;
+  background-position: 0 0;
+}
+
+/* Custom selection */
+::selection {
+  background: #0a0e14;
+  color: #eaece6;
+}
+
+/* Hairline rules everywhere */
+.rule {
+  border-top: 1px solid #0a0e14;
+}
+.rule-b {
+  border-bottom: 1px solid #0a0e14;
+}
+.hairline {
+  border: 1px solid #0a0e14;
+}
+
+/* Mono label tag */
+.tag {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+/* The signature: AI activity trace lines */
+.trace {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+}
+
+/* Display serif */
+.display {
+  font-family: "Instrument Serif", ui-serif, Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+.display-i {
+  font-family: "Instrument Serif", ui-serif, Georgia, serif;
+  font-weight: 400;
+  font-style: italic;
+}
+
+/* Reduced-motion respect */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* Scrollbar nicety */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: #0a0e14;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Focus visible */
+:focus-visible {
+  outline: 2px solid #1e3a8a;
+  outline-offset: 2px;
+}
+
+/* Subtle pulse for "thinking" dot */
+@keyframes pulseDot {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 1; }
+}
+.pulse-dot {
+  animation: pulseDot 1.2s ease-in-out infinite;
+}
