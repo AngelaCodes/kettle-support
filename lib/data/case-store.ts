@@ -1,16 +1,23 @@
 import type { SupportCase, AgentActivity } from "../types";
 import { seededCases } from "./seeded-cases";
+import { loadRestore, schedulePersist } from "./persistence";
 
 // In-memory case store. Seeded with realistic cases sampled from the
 // e-commerce subset of the 200k customer support tickets dataset.
-// Persists for the lifetime of the dev server process.
+// Persists to .data/kettle.json across server restarts.
 class CaseStore {
   private cases: SupportCase[];
-  private counter: number;
+  _counter: number;
 
   constructor() {
-    this.cases = [...seededCases];
-    this.counter = 1006;
+    const restore = loadRestore();
+    if (restore?.cases && Array.isArray(restore.cases) && restore.cases.length > 0) {
+      this.cases = restore.cases as SupportCase[];
+      this._counter = typeof restore.caseCounter === "number" ? restore.caseCounter : 1006;
+    } else {
+      this.cases = [...seededCases];
+      this._counter = 1006;
+    }
   }
 
   list(): SupportCase[] {
@@ -25,7 +32,7 @@ class CaseStore {
 
   create(c: Omit<SupportCase, "caseId" | "createdAt" | "updatedAt" | "source">): SupportCase {
     const now = new Date().toISOString();
-    const caseId = `KT-CS-${this.counter++}`;
+    const caseId = `KT-CS-${this._counter++}`;
     const created: SupportCase = {
       ...c,
       caseId,
@@ -34,6 +41,7 @@ class CaseStore {
       source: "live",
     };
     this.cases.unshift(created);
+    schedulePersist();
     return created;
   }
 
@@ -46,6 +54,7 @@ class CaseStore {
       updatedAt: new Date().toISOString(),
     };
     this.cases[idx] = updated;
+    schedulePersist();
     return updated;
   }
 }

@@ -1,7 +1,17 @@
 import type { Conversation, ChatMessage, AgentActivity, ConversationStatus } from "../types";
+import { loadRestore, schedulePersist } from "./persistence";
 
 class ConversationStore {
   private conversations = new Map<string, Conversation>();
+
+  constructor() {
+    const restore = loadRestore();
+    if (restore?.conversations && Array.isArray(restore.conversations)) {
+      for (const c of restore.conversations as Conversation[]) {
+        if (c?.conversationId) this.conversations.set(c.conversationId, c);
+      }
+    }
+  }
 
   list(): Conversation[] {
     return Array.from(this.conversations.values()).sort(
@@ -28,6 +38,7 @@ class ConversationStore {
       updatedAt: now,
     };
     this.conversations.set(conversationId, conv);
+    schedulePersist();
     return conv;
   }
 
@@ -38,6 +49,7 @@ class ConversationStore {
     conv.updatedAt = msg.ts;
     if (msg.role === "customer") conv.lastCustomerMessageAt = msg.ts;
     if (msg.role === "assistant" || msg.role === "human_agent") conv.lastAgentMessageAt = msg.ts;
+    schedulePersist();
     return conv;
   }
 
@@ -46,6 +58,7 @@ class ConversationStore {
     if (!conv) return null;
     conv.activity = activity;
     conv.updatedAt = new Date().toISOString();
+    schedulePersist();
     return conv;
   }
 
@@ -59,6 +72,7 @@ class ConversationStore {
     conv.status = status;
     if (caseId) conv.caseId = caseId;
     conv.updatedAt = new Date().toISOString();
+    schedulePersist();
     return conv;
   }
 
@@ -69,6 +83,7 @@ class ConversationStore {
     conv.awaitingConfirmation = true;
     conv.wrapupAskedAt = now;
     conv.updatedAt = now;
+    schedulePersist();
     return conv;
   }
 
@@ -78,6 +93,7 @@ class ConversationStore {
     conv.awaitingConfirmation = false;
     conv.wrapupAskedAt = undefined;
     conv.updatedAt = new Date().toISOString();
+    schedulePersist();
     return conv;
   }
 
@@ -93,6 +109,7 @@ class ConversationStore {
     conv.resolvedBy = resolvedBy;
     conv.awaitingConfirmation = false;
     conv.updatedAt = now;
+    schedulePersist();
     return conv;
   }
 }

@@ -1,4 +1,5 @@
 import type { AgentDef } from "../types";
+import { loadRestore, schedulePersist } from "./persistence";
 
 function ago(min: number) {
   return new Date(Date.now() - min * 60_000).toISOString();
@@ -188,9 +189,15 @@ const seedAgents: AgentDef[] = [
 
 class AgentStore {
   private agents: AgentDef[];
-  private counter = 100;
+  _counter = 100;
   constructor() {
-    this.agents = seedAgents.map((a) => ({ ...a }));
+    const restore = loadRestore();
+    if (restore?.agents && Array.isArray(restore.agents) && restore.agents.length > 0) {
+      this.agents = restore.agents as AgentDef[];
+      this._counter = typeof restore.agentCounter === "number" ? restore.agentCounter : 100;
+    } else {
+      this.agents = seedAgents.map((a) => ({ ...a }));
+    }
   }
   list(): AgentDef[] {
     // Pin Juno (primary) first, then specialists by updatedAt desc.
@@ -207,11 +214,12 @@ class AgentStore {
     const now = new Date().toISOString();
     const a: AgentDef = {
       ...input,
-      agentId: `ag_${(this.counter++).toString(36)}_${Math.random().toString(36).slice(2, 5)}`,
+      agentId: `ag_${(this._counter++).toString(36)}_${Math.random().toString(36).slice(2, 5)}`,
       createdAt: now,
       updatedAt: now,
     };
     this.agents.unshift(a);
+    schedulePersist();
     return a;
   }
   patch(id: string, p: Partial<AgentDef>): AgentDef | null {
@@ -222,6 +230,7 @@ class AgentStore {
       ...p,
       updatedAt: new Date().toISOString(),
     };
+    schedulePersist();
     return this.agents[idx];
   }
 }

@@ -1,4 +1,5 @@
 import type { KnowledgeArticle } from "../types";
+import { loadRestore, schedulePersist } from "./persistence";
 
 // Approved knowledge base for Kettle support.
 // Categories are mapped onto the internal Category enum used across the app:
@@ -422,7 +423,12 @@ Juno cannot assess medical concerns or make food-safety determinations in chat.`
 class KnowledgeStore {
   private articles: KnowledgeArticle[];
   constructor() {
-    this.articles = seedArticles.map((a) => ({ ...a }));
+    const restore = loadRestore();
+    if (restore?.knowledge && Array.isArray(restore.knowledge) && restore.knowledge.length > 0) {
+      this.articles = restore.knowledge as KnowledgeArticle[];
+    } else {
+      this.articles = seedArticles.map((a) => ({ ...a }));
+    }
   }
   list(): KnowledgeArticle[] {
     return [...this.articles];
@@ -435,14 +441,17 @@ class KnowledgeStore {
   }
   add(a: KnowledgeArticle) {
     this.articles.push(a);
+    schedulePersist();
   }
   patch(id: string, p: Partial<KnowledgeArticle>): KnowledgeArticle | null {
     const idx = this.articles.findIndex((a) => a.articleId === id);
     if (idx < 0) return null;
     this.articles[idx] = { ...this.articles[idx], ...p };
+    schedulePersist();
     return this.articles[idx];
   }
   incrementUsage(ids: string[]) {
+    if (ids.length === 0) return;
     for (const id of ids) {
       const idx = this.articles.findIndex((a) => a.articleId === id);
       if (idx >= 0) {
@@ -452,6 +461,7 @@ class KnowledgeStore {
         };
       }
     }
+    schedulePersist();
   }
 }
 
